@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- saved from url=(0052)file:///C:/Users/camil/Downloads/caixa-studio_1.html -->
+<!-- saved from url=(0050)file:///C:/Users/camil/Downloads/caixa-studio.html -->
 <html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -403,8 +403,8 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
   </div>
   <div style="display:flex;align-items:center;gap:8px">
     <div class="sync-status">
-      <div class="sync-dot err" id="syncDot"></div>
-      <span id="syncTxt">Erro</span>
+      <div class="sync-dot ok" id="syncDot"></div>
+      <span id="syncTxt">Sincronizado ✓</span>
     </div>
     <button class="btn-reset" onclick="abrirModalReset()">⟳ Reset</button>
   </div>
@@ -432,23 +432,23 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
   <div class="cards">
     <div class="card c-srv">
       <div class="card-lbl">Faturamento</div>
-      <div class="card-val" id="cv-srv">R$&nbsp;0,00</div>
+      <div class="card-val" id="cv-srv">R$ 0</div>
       <div class="card-sub" id="cs-srv">0 atendimentos</div>
     </div>
     <div class="card c-sai">
       <div class="card-lbl">Saídas</div>
-      <div class="card-val" id="cv-sai">R$&nbsp;0,00</div>
+      <div class="card-val" id="cv-sai">R$ 0</div>
       <div class="card-sub" id="cs-sai">0 lançamentos</div>
     </div>
     <div class="card c-brt">
       <div class="card-lbl">Bruto</div>
-      <div class="card-val" id="cv-brt">R$&nbsp;0,00</div>
+      <div class="card-val" id="cv-brt">R$ 0</div>
       <div class="card-sub">Total entradas</div>
     </div>
     <div class="card c-liq">
       <div class="card-lbl">Líquido</div>
-      <div class="card-val" id="cv-liq" style="color: var(--azul);">R$&nbsp;0,00</div>
-      <div class="card-sub" id="cs-liq">Resultado positivo ✓</div>
+      <div class="card-val" id="cv-liq">R$ 0</div>
+      <div class="card-sub" id="cs-liq">Bruto − Saídas</div>
     </div>
   </div>
 
@@ -539,7 +539,7 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
           </thead>
           <tbody id="tbody"></tbody>
         </table>
-        <div id="vazioLanc" class="vazio" style="">
+        <div id="vazioLanc" class="vazio" style="display:none">
           <div class="vazio-ico">🖋️</div>
           <p>Nenhum lançamento neste período.</p>
         </div>
@@ -608,39 +608,54 @@ function setSyncStatus(status, txt) {
   document.getElementById('syncTxt').textContent = txt;
 }
 
-async function carregarDados() {
+function carregarDados() {
   setSyncStatus('sync', 'Carregando...');
-  try {
-    const res = await fetch(API_URL + '?action=carregar');
-    const json = await res.json();
+  const cbName = 'cb_' + Date.now();
+  const script = document.createElement('script');
+  const timeout = setTimeout(() => {
+    setSyncStatus('err', 'Offline');
+    toast('Sem conexão — verifique a internet', 'err');
+    document.getElementById('loading').style.display = 'none';
+    atualizar();
+    delete window[cbName];
+  }, 10000);
+
+  window[cbName] = function(json) {
+    clearTimeout(timeout);
     if (json.ok) {
       dados = (json.lancamentos || []).map(l => ({ ...l, valor: parseFloat(l.valor) || 0 }));
       setSyncStatus('ok', 'Sincronizado ✓');
     } else {
       setSyncStatus('err', 'Erro');
     }
-  } catch(e) {
+    document.getElementById('loading').style.display = 'none';
+    atualizar();
+    delete window[cbName];
+    document.body.removeChild(script);
+  };
+
+  script.src = API_URL + '?action=carregar&callback=' + cbName;
+  script.onerror = function() {
+    clearTimeout(timeout);
     setSyncStatus('err', 'Offline');
     toast('Sem conexão — verifique a internet', 'err');
-  }
-  document.getElementById('loading').style.display = 'none';
-  atualizar();
+    document.getElementById('loading').style.display = 'none';
+    atualizar();
+    delete window[cbName];
+  };
+  document.body.appendChild(script);
 }
 
 async function salvarNuvem() {
   setSyncStatus('sync', 'Salvando...');
   try {
-    const res = await fetch(API_URL, {
+    await fetch(API_URL, {
       method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({ action: 'salvar', lancamentos: dados })
     });
-    const json = await res.json();
-    if (json.ok) {
-      setSyncStatus('ok', 'Salvo ✓');
-    } else {
-      setSyncStatus('err', 'Erro ao salvar');
-      toast('Erro ao salvar na nuvem!', 'err');
-    }
+    setSyncStatus('ok', 'Salvo ✓');
   } catch(e) {
     setSyncStatus('err', 'Erro ao salvar');
     toast('Erro ao salvar na nuvem!', 'err');
@@ -895,7 +910,7 @@ document.getElementById('fData').value = toISO(new Date());
 document.getElementById('dIni').value  = toISO(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
 document.getElementById('dFim').value  = toISO(new Date());
 carregarDados();
-</script>
+</script><script src="./index_files/exec"></script>
 
 
 </body></html>
