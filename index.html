@@ -8,378 +8,126 @@
 <meta name="apple-mobile-web-app-title" content="Caixa Studio">
 <title>Caixa Studio</title>
 <link href="./index_files/css2" rel="stylesheet">
+<script src="./index_files/supabase-js@2"></script>
 <style>
 :root {
-  --preto: #0a0a0b;
-  --preto2: #111114;
-  --preto3: #18181c;
-  --preto4: #222228;
-  --preto5: #2c2c34;
-  --borda: #2e2e38;
-  --borda2: #3a3a46;
-  --tinta: #e8352a;
-  --tinta2: #ff5549;
-  --ouro: #c9a84c;
-  --ouro2: #e8c96a;
-  --verde: #2ecc71;
-  --azul: #4a90e2;
-  --texto: #f0f0f2;
-  --texto2: #9090a0;
-  --texto3: #55555f;
+  --preto: #0a0a0b; --preto2: #111114; --preto3: #18181c; --preto4: #222228;
+  --borda: #2e2e38; --borda2: #3a3a46; --tinta: #e8352a; --tinta2: #ff5549;
+  --ouro: #c9a84c; --ouro2: #e8c96a; --verde: #2ecc71; --azul: #4a90e2;
+  --texto: #f0f0f2; --texto2: #9090a0; --texto3: #55555f;
   --fonte-titulo: 'Bebas Neue', sans-serif;
   --fonte-body: 'Barlow', sans-serif;
   --fonte-mono: 'IBM Plex Mono', monospace;
 }
-
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  background: var(--preto);
-  color: var(--texto);
-  font-family: var(--fonte-body);
-  min-height: 100vh;
-  min-height: -webkit-fill-available;
-  overflow-x: hidden;
-}
-
-body::before {
-  content: '';
-  position: fixed; inset: 0;
-  background: radial-gradient(circle at 20% 50%, rgba(232,53,42,0.04) 0%, transparent 50%);
-  pointer-events: none; z-index: 0;
-}
-
-/* LOADING */
-#loading {
-  position: fixed; inset: 0; z-index: 9999;
-  background: var(--preto);
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 20px;
-}
-.loading-icon {
-  width: 56px; height: 56px;
-  background: var(--tinta);
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-  display: grid; place-items: center;
-  font-size: 24px;
-  animation: pulse 1s ease-in-out infinite;
-}
+body { background: var(--preto); color: var(--texto); font-family: var(--fonte-body); min-height: 100vh; overflow-x: hidden; }
+body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(circle at 20% 50%, rgba(232,53,42,0.04) 0%, transparent 50%); pointer-events: none; z-index: 0; }
+#loading { position: fixed; inset: 0; z-index: 9999; background: var(--preto); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+.loading-icon { width: 56px; height: 56px; background: var(--tinta); clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); display: grid; place-items: center; font-size: 24px; animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
-.loading-txt {
-  font-family: var(--fonte-mono);
-  font-size: 0.75rem;
-  letter-spacing: 3px;
-  color: var(--texto3);
-  text-transform: uppercase;
-}
-
-/* HEADER */
-header {
-  position: sticky; top: 0; z-index: 200;
-  background: rgba(10,10,11,0.97);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--borda);
-  padding: 0 20px;
-  height: 60px;
-  display: flex; align-items: center; justify-content: space-between;
-}
+.loading-txt { font-family: var(--fonte-mono); font-size: 0.75rem; letter-spacing: 3px; color: var(--texto3); text-transform: uppercase; }
+header { position: sticky; top: 0; z-index: 200; background: rgba(10,10,11,0.97); backdrop-filter: blur(12px); border-bottom: 1px solid var(--borda); padding: 0 20px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
 .brand { display: flex; align-items: center; gap: 12px; }
-.brand-icon {
-  width: 36px; height: 36px;
-  background: var(--tinta);
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-  display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
-}
-.brand-nome {
-  font-family: var(--fonte-titulo);
-  font-size: 1.4rem; letter-spacing: 2px; line-height: 1;
-}
+.brand-icon { width: 36px; height: 36px; background: var(--tinta); clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
+.brand-nome { font-family: var(--fonte-titulo); font-size: 1.4rem; letter-spacing: 2px; line-height: 1; }
 .brand-nome span { color: var(--tinta); }
-.sync-status {
-  display: flex; align-items: center; gap: 6px;
-  font-family: var(--fonte-mono);
-  font-size: 0.65rem; color: var(--texto3);
-  background: var(--preto3);
-  border: 1px solid var(--borda);
-  padding: 5px 10px; border-radius: 4px;
-}
-.sync-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--texto3);
-  transition: background 0.3s;
-}
-.sync-dot.ok   { background: var(--verde); }
+.sync-status { display: flex; align-items: center; gap: 6px; font-family: var(--fonte-mono); font-size: 0.65rem; color: var(--texto3); background: var(--preto3); border: 1px solid var(--borda); padding: 5px 10px; border-radius: 4px; }
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--texto3); transition: background 0.3s; }
+.sync-dot.ok { background: var(--verde); }
 .sync-dot.sync { background: var(--ouro); animation: blink 0.6s infinite; }
-.sync-dot.err  { background: var(--tinta); }
+.sync-dot.err { background: var(--tinta); }
 @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-/* WRAP */
 .wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px; position: relative; z-index: 1; }
-
-/* PERÍODO */
-.periodo-row {
-  display: flex; align-items: center; gap: 6px;
-  margin-bottom: 20px; overflow-x: auto;
-  padding-bottom: 4px; -webkit-overflow-scrolling: touch;
-}
-.p-btn {
-  font-family: var(--fonte-body); font-weight: 600; font-size: 0.78rem;
-  padding: 8px 16px; background: var(--preto3);
-  border: 1px solid var(--borda); color: var(--texto2);
-  border-radius: 3px; cursor: pointer; white-space: nowrap;
-  transition: all 0.15s; flex-shrink: 0;
-}
+.periodo-row { display: flex; align-items: center; gap: 6px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.p-btn { font-family: var(--fonte-body); font-weight: 600; font-size: 0.78rem; padding: 8px 16px; background: var(--preto3); border: 1px solid var(--borda); color: var(--texto2); border-radius: 3px; cursor: pointer; white-space: nowrap; transition: all 0.15s; flex-shrink: 0; }
 .p-btn:hover { color: var(--texto); border-color: var(--borda2); }
 .p-btn.on { background: var(--tinta); border-color: var(--tinta); color: #fff; }
-
-/* CARDS */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px; margin-bottom: 20px;
-}
-.card {
-  background: var(--preto2);
-  border: 1px solid var(--borda);
-  border-radius: 6px; padding: 16px;
-  position: relative; overflow: hidden;
-}
-.card::after {
-  content: ''; position: absolute;
-  bottom: 0; left: 0; right: 0; height: 2px;
-}
-.card.c-srv::after  { background: var(--tinta); }
-.card.c-sai::after  { background: var(--ouro); }
-.card.c-brt::after  { background: var(--verde); }
-.card.c-liq::after  { background: var(--azul); }
-.card-lbl {
-  font-family: var(--fonte-mono); font-size: 0.55rem;
-  letter-spacing: 2.5px; text-transform: uppercase;
-  color: var(--texto3); margin-bottom: 8px;
-}
-.card-val {
-  font-family: var(--fonte-titulo); font-size: 1.5rem;
-  letter-spacing: 1px; line-height: 1; margin-bottom: 4px;
-}
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+.card { background: var(--preto2); border: 1px solid var(--borda); border-radius: 6px; padding: 16px; position: relative; overflow: hidden; }
+.card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+.card.c-srv::after { background: var(--tinta); }
+.card.c-sai::after { background: var(--ouro); }
+.card.c-brt::after { background: var(--verde); }
+.card.c-liq::after { background: var(--azul); }
+.card-lbl { font-family: var(--fonte-mono); font-size: 0.55rem; letter-spacing: 2.5px; text-transform: uppercase; color: var(--texto3); margin-bottom: 8px; }
+.card-val { font-family: var(--fonte-titulo); font-size: 1.5rem; letter-spacing: 1px; line-height: 1; margin-bottom: 4px; }
 .card.c-srv .card-val { color: var(--tinta2); }
 .card.c-sai .card-val { color: var(--ouro2); }
 .card.c-brt .card-val { color: var(--verde); }
 .card.c-liq .card-val { color: var(--azul); }
 .card-sub { font-family: var(--fonte-mono); font-size: 0.6rem; color: var(--texto3); }
-
-/* TABS */
-.tabs {
-  display: flex; border-bottom: 1px solid var(--borda);
-  margin-bottom: 0; overflow-x: auto;
-}
-.tab {
-  padding: 13px 18px;
-  font-family: var(--fonte-mono); font-size: 0.6rem;
-  letter-spacing: 2px; text-transform: uppercase;
-  color: var(--texto3); cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px; white-space: nowrap;
-  transition: all 0.15s;
-}
+.tabs { display: flex; border-bottom: 1px solid var(--borda); overflow-x: auto; }
+.tab { padding: 13px 18px; font-family: var(--fonte-mono); font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase; color: var(--texto3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: all 0.15s; }
 .tab.on { color: var(--tinta); border-bottom-color: var(--tinta); }
-
-/* PAINEL */
-.painel {
-  background: var(--preto2);
-  border: 1px solid var(--borda);
-  border-radius: 6px; overflow: hidden;
-  margin-bottom: 16px;
-}
-
-/* FORM */
+.painel { background: var(--preto2); border: 1px solid var(--borda); border-radius: 6px; overflow: hidden; margin-bottom: 16px; }
 .form-body { padding: 18px; }
-.edit-banner {
-  background: rgba(201,168,76,0.12);
-  border: 1px solid var(--ouro);
-  border-radius: 4px; padding: 10px 14px;
-  margin-bottom: 14px;
-  font-family: var(--fonte-mono); font-size: 0.7rem;
-  color: var(--ouro2); display: none; align-items: center; gap: 8px;
-}
+.edit-banner { background: rgba(201,168,76,0.12); border: 1px solid var(--ouro); border-radius: 4px; padding: 10px 14px; margin-bottom: 14px; font-family: var(--fonte-mono); font-size: 0.7rem; color: var(--ouro2); display: none; align-items: center; gap: 8px; }
 .edit-banner.show { display: flex; }
 .tipo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-.tipo-btn {
-  padding: 12px; background: var(--preto3);
-  border: 1px solid var(--borda); color: var(--texto3);
-  border-radius: 4px; cursor: pointer;
-  font-family: var(--fonte-body); font-weight: 700; font-size: 0.8rem;
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  transition: all 0.15s;
-}
+.tipo-btn { padding: 12px; background: var(--preto3); border: 1px solid var(--borda); color: var(--texto3); border-radius: 4px; cursor: pointer; font-family: var(--fonte-body); font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
 .tipo-btn.t-entrada.on { background: rgba(232,53,42,0.15); border-color: var(--tinta); color: var(--tinta2); }
-.tipo-btn.t-saida.on   { background: rgba(201,168,76,0.15); border-color: var(--ouro);  color: var(--ouro2); }
+.tipo-btn.t-saida.on { background: rgba(201,168,76,0.15); border-color: var(--ouro); color: var(--ouro2); }
 .campo { margin-bottom: 12px; }
-.campo label {
-  display: block; font-family: var(--fonte-mono);
-  font-size: 0.58rem; letter-spacing: 2.5px;
-  text-transform: uppercase; color: var(--texto3); margin-bottom: 6px;
-}
-.campo input, .campo select {
-  width: 100%; background: var(--preto3);
-  border: 1px solid var(--borda); color: var(--texto);
-  padding: 12px 14px; border-radius: 4px;
-  font-family: var(--fonte-mono); font-size: 0.85rem;
-  outline: none; transition: border-color 0.15s;
-  -webkit-appearance: none; appearance: none;
-}
+.campo label { display: block; font-family: var(--fonte-mono); font-size: 0.58rem; letter-spacing: 2.5px; text-transform: uppercase; color: var(--texto3); margin-bottom: 6px; }
+.campo input, .campo select { width: 100%; background: var(--preto3); border: 1px solid var(--borda); color: var(--texto); padding: 12px 14px; border-radius: 4px; font-family: var(--fonte-mono); font-size: 0.85rem; outline: none; transition: border-color 0.15s; -webkit-appearance: none; appearance: none; }
 .campo input:focus, .campo select:focus { border-color: var(--tinta); }
 .campo select option { background: var(--preto3); }
 .btns-form { display: flex; gap: 8px; margin-top: 4px; }
-.btn-primary {
-  flex: 1; padding: 14px; background: var(--tinta);
-  border: none; border-radius: 4px; color: #fff;
-  font-family: var(--fonte-titulo); font-size: 1rem;
-  letter-spacing: 2px; cursor: pointer; transition: background 0.15s;
-}
+.btn-primary { flex: 1; padding: 14px; background: var(--tinta); border: none; border-radius: 4px; color: #fff; font-family: var(--fonte-titulo); font-size: 1rem; letter-spacing: 2px; cursor: pointer; transition: background 0.15s; }
 .btn-primary:active { background: var(--tinta2); }
-.btn-secondary {
-  padding: 14px 16px; background: var(--preto3);
-  border: 1px solid var(--borda); border-radius: 4px;
-  color: var(--texto2); font-family: var(--fonte-body);
-  font-weight: 700; font-size: 0.8rem; cursor: pointer;
-}
-
-/* TABELA */
+.btn-secondary { padding: 14px 16px; background: var(--preto3); border: 1px solid var(--borda); border-radius: 4px; color: var(--texto2); font-family: var(--fonte-body); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
 .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; min-width: 500px; }
-thead th {
-  background: var(--preto3); padding: 10px 12px;
-  text-align: left; font-family: var(--fonte-mono);
-  font-size: 0.58rem; letter-spacing: 2px; text-transform: uppercase;
-  color: var(--texto3); border-bottom: 1px solid var(--borda); white-space: nowrap;
-}
+thead th { background: var(--preto3); padding: 10px 12px; text-align: left; font-family: var(--fonte-mono); font-size: 0.58rem; letter-spacing: 2px; text-transform: uppercase; color: var(--texto3); border-bottom: 1px solid var(--borda); white-space: nowrap; }
 tbody tr { border-bottom: 1px solid rgba(46,46,56,0.7); }
-tbody tr:active { background: var(--preto3); }
-tbody td {
-  padding: 12px 12px; font-family: var(--fonte-mono);
-  font-size: 0.78rem; color: var(--texto2); vertical-align: middle;
-}
+tbody td { padding: 12px 12px; font-family: var(--fonte-mono); font-size: 0.78rem; color: var(--texto2); vertical-align: middle; }
 tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-weight: 500; font-size: 0.85rem; }
-.tag {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 8px; border-radius: 2px;
-  font-family: var(--fonte-body); font-size: 0.65rem;
-  font-weight: 700; text-transform: uppercase;
-}
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 2px; font-family: var(--fonte-body); font-size: 0.65rem; font-weight: 700; text-transform: uppercase; }
 .tag.entrada { background: rgba(232,53,42,0.15); color: var(--tinta2); border: 1px solid rgba(232,53,42,0.3); }
-.tag.saida   { background: rgba(201,168,76,0.15); color: var(--ouro2);  border: 1px solid rgba(201,168,76,0.3); }
+.tag.saida { background: rgba(201,168,76,0.15); color: var(--ouro2); border: 1px solid rgba(201,168,76,0.3); }
 .val-entrada { color: var(--tinta2) !important; font-weight: 600; }
-.val-saida   { color: var(--ouro2)  !important; font-weight: 600; }
+.val-saida { color: var(--ouro2) !important; font-weight: 600; }
 .acoes { display: flex; gap: 5px; }
-.btn-acao {
-  background: none; border: 1px solid var(--borda);
-  color: var(--texto3); padding: 5px 8px; border-radius: 3px;
-  cursor: pointer; font-size: 0.72rem;
-  font-family: var(--fonte-body); font-weight: 600;
-  transition: all 0.15s; white-space: nowrap;
-}
-.btn-acao.editar:active  { border-color: var(--ouro);  color: var(--ouro2); }
-.btn-acao.excluir:active { border-color: var(--tinta); color: var(--tinta2); }
-
-/* RESUMO */
+.btn-acao { background: none; border: 1px solid var(--borda); color: var(--texto3); padding: 5px 8px; border-radius: 3px; cursor: pointer; font-size: 0.72rem; font-family: var(--fonte-body); font-weight: 600; transition: all 0.15s; white-space: nowrap; }
 .resumo-wrap { padding: 16px; }
 .resumo-tbl { width: 100%; border-collapse: collapse; }
-.resumo-tbl th {
-  font-family: var(--fonte-mono); font-size: 0.58rem;
-  letter-spacing: 2px; text-transform: uppercase; color: var(--texto3);
-  padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--borda);
-}
+.resumo-tbl th { font-family: var(--fonte-mono); font-size: 0.58rem; letter-spacing: 2px; text-transform: uppercase; color: var(--texto3); padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--borda); }
 .resumo-tbl td { padding: 12px 10px; font-family: var(--fonte-mono); font-size: 0.78rem; border-bottom: 1px solid rgba(46,46,56,0.5); }
-.resumo-tbl tr:last-child td { border-bottom: none; }
 .resumo-tbl .r-p { font-family: var(--fonte-body); font-weight: 600; color: var(--texto); font-size: 0.82rem; }
 .sparkbar { height: 4px; background: var(--preto4); border-radius: 2px; width: 60px; margin-top: 4px; overflow: hidden; }
 .sparkfill { height: 100%; border-radius: 2px; }
 .sparkfill.e { background: var(--tinta); }
 .sparkfill.s { background: var(--ouro); }
-
-/* SERVIÇOS */
 .srv-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; padding: 16px; }
 .srv-card { background: var(--preto3); border: 1px solid var(--borda); border-radius: 5px; padding: 14px; }
 .srv-nome { font-family: var(--fonte-titulo); font-size: 0.95rem; letter-spacing: 1px; margin-bottom: 6px; }
-.srv-val  { font-family: var(--fonte-mono); font-size: 1rem; color: var(--tinta2); margin-bottom: 3px; }
-.srv-qtd  { font-family: var(--fonte-mono); font-size: 0.62rem; color: var(--texto3); }
-.srv-bar  { height: 3px; background: var(--preto4); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.srv-val { font-family: var(--fonte-mono); font-size: 1rem; color: var(--tinta2); margin-bottom: 3px; }
+.srv-qtd { font-family: var(--fonte-mono); font-size: 0.62rem; color: var(--texto3); }
+.srv-bar { height: 3px; background: var(--preto4); border-radius: 2px; margin-top: 8px; overflow: hidden; }
 .srv-bar-fill { height: 100%; background: var(--tinta); border-radius: 2px; }
-
-/* VAZIO */
 .vazio { padding: 50px 20px; text-align: center; color: var(--texto3); }
 .vazio-ico { font-size: 3rem; opacity: 0.2; margin-bottom: 12px; }
 .vazio p { font-size: 0.82rem; line-height: 1.6; }
-
-/* MODAL */
-.overlay {
-  position: fixed; inset: 0; z-index: 500;
-  background: rgba(0,0,0,0.8);
-  display: none; align-items: flex-end; justify-content: center;
-}
+.overlay { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.8); display: none; align-items: flex-end; justify-content: center; }
 .overlay.show { display: flex; animation: fadeIn 0.15s; }
 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-.modal {
-  background: var(--preto2);
-  border: 1px solid var(--borda2);
-  border-radius: 16px 16px 0 0;
-  width: 100%; max-width: 500px;
-  padding: 28px 24px 40px;
-  animation: slideUp 0.25s cubic-bezier(.34,1.56,.64,1);
-}
+.modal { background: var(--preto2); border: 1px solid var(--borda2); border-radius: 16px 16px 0 0; width: 100%; max-width: 500px; padding: 28px 24px 40px; animation: slideUp 0.25s cubic-bezier(.34,1.56,.64,1); }
 @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
 .modal-titulo { font-family: var(--fonte-titulo); font-size: 1.4rem; letter-spacing: 2px; margin-bottom: 10px; color: var(--tinta2); }
-.modal-texto  { font-size: 0.85rem; color: var(--texto2); line-height: 1.6; margin-bottom: 24px; }
-.modal-btns   { display: flex; flex-direction: column; gap: 10px; }
-.btn-confirmar {
-  width: 100%; padding: 15px; background: var(--tinta);
-  border: none; border-radius: 4px; color: #fff;
-  font-family: var(--fonte-titulo); font-size: 1rem; letter-spacing: 2px; cursor: pointer;
-}
-.btn-cancelar {
-  width: 100%; padding: 15px; background: var(--preto3);
-  border: 1px solid var(--borda); border-radius: 4px;
-  color: var(--texto2); font-family: var(--fonte-body); font-weight: 700; cursor: pointer;
-}
-
-/* BTN RESET */
-.btn-reset {
-  font-family: var(--fonte-body); font-size: 0.72rem; font-weight: 600;
-  color: var(--texto3); background: none;
-  border: 1px solid var(--borda); padding: 6px 12px;
-  border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 5px;
-}
-
-/* TOAST */
-.toast {
-  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
-  z-index: 1000; background: var(--preto3);
-  border: 1px solid var(--borda2); border-radius: 8px;
-  padding: 12px 20px; display: flex; align-items: center; gap: 10px;
-  font-size: 0.85rem; font-weight: 600;
-  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
-  opacity: 0; transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
-  white-space: nowrap;
-}
+.modal-texto { font-size: 0.85rem; color: var(--texto2); line-height: 1.6; margin-bottom: 24px; }
+.modal-btns { display: flex; flex-direction: column; gap: 10px; }
+.btn-confirmar { width: 100%; padding: 15px; background: var(--tinta); border: none; border-radius: 4px; color: #fff; font-family: var(--fonte-titulo); font-size: 1rem; letter-spacing: 2px; cursor: pointer; }
+.btn-cancelar { width: 100%; padding: 15px; background: var(--preto3); border: 1px solid var(--borda); border-radius: 4px; color: var(--texto2); font-family: var(--fonte-body); font-weight: 700; cursor: pointer; }
+.btn-reset { font-family: var(--fonte-body); font-size: 0.72rem; font-weight: 600; color: var(--texto3); background: none; border: 1px solid var(--borda); padding: 6px 12px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); z-index: 1000; background: var(--preto3); border: 1px solid var(--borda2); border-radius: 8px; padding: 12px 20px; display: flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 600; box-shadow: 0 12px 40px rgba(0,0,0,0.5); opacity: 0; transition: all 0.3s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; }
 .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-.toast.ok   { border-color: var(--verde); }
-.toast.err  { border-color: var(--tinta); }
+.toast.ok { border-color: var(--verde); }
+.toast.err { border-color: var(--tinta); }
 .toast.warn { border-color: var(--ouro); }
-
-/* PERIODO CUSTOM */
-.p-custom-row {
-  display: none; align-items: center; gap: 6px;
-  margin-top: 8px; margin-bottom: 20px;
-}
+.p-custom-row { display: none; align-items: center; gap: 6px; margin-top: 8px; margin-bottom: 20px; }
 .p-custom-row.show { display: flex; }
-.p-custom-row input {
-  font-family: var(--fonte-mono); font-size: 0.78rem;
-  background: var(--preto3); border: 1px solid var(--borda);
-  color: var(--texto); padding: 8px 10px; border-radius: 3px; outline: none;
-  flex: 1;
-}
+.p-custom-row input { font-family: var(--fonte-mono); font-size: 0.78rem; background: var(--preto3); border: 1px solid var(--borda); color: var(--texto); padding: 8px 10px; border-radius: 3px; outline: none; flex: 1; }
 .p-custom-row span { color: var(--texto3); font-size: 0.8rem; }
-
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: var(--preto); }
 ::-webkit-scrollbar-thumb { background: var(--borda2); border-radius: 2px; }
@@ -387,19 +135,15 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
 </head>
 <body>
 
-<!-- LOADING -->
 <div id="loading" style="display: none;">
   <div class="loading-icon">✦</div>
   <div class="loading-txt">Carregando dados...</div>
 </div>
 
-<!-- HEADER -->
 <header>
   <div class="brand">
     <div class="brand-icon">✦</div>
-    <div>
-      <div class="brand-nome">CAIXA <span>STUDIO</span></div>
-    </div>
+    <div><div class="brand-nome">CAIXA <span>STUDIO</span></div></div>
   </div>
   <div style="display:flex;align-items:center;gap:8px">
     <div class="sync-status">
@@ -411,8 +155,6 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
 </header>
 
 <div class="wrap">
-
-  <!-- PERÍODO -->
   <div class="periodo-row">
     <button class="p-btn" onclick="setPeriodo(&#39;hoje&#39;,this)">Hoje</button>
     <button class="p-btn" onclick="setPeriodo(&#39;semana&#39;,this)">Semana</button>
@@ -421,38 +163,19 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
     <button class="p-btn" onclick="setPeriodo(&#39;tudo&#39;,this)">Tudo</button>
     <button class="p-btn" onclick="setPeriodo(&#39;custom&#39;,this)">Personalizado</button>
   </div>
-
   <div class="p-custom-row" id="customRow">
     <input type="date" id="dIni" onchange="atualizar()">
     <span>até</span>
     <input type="date" id="dFim" onchange="atualizar()">
   </div>
 
-  <!-- CARDS -->
   <div class="cards">
-    <div class="card c-srv">
-      <div class="card-lbl">Faturamento</div>
-      <div class="card-val" id="cv-srv">R$ 0</div>
-      <div class="card-sub" id="cs-srv">0 atendimentos</div>
-    </div>
-    <div class="card c-sai">
-      <div class="card-lbl">Saídas</div>
-      <div class="card-val" id="cv-sai">R$ 0</div>
-      <div class="card-sub" id="cs-sai">0 lançamentos</div>
-    </div>
-    <div class="card c-brt">
-      <div class="card-lbl">Bruto</div>
-      <div class="card-val" id="cv-brt">R$ 0</div>
-      <div class="card-sub">Total entradas</div>
-    </div>
-    <div class="card c-liq">
-      <div class="card-lbl">Líquido</div>
-      <div class="card-val" id="cv-liq">R$ 0</div>
-      <div class="card-sub" id="cs-liq">Bruto − Saídas</div>
-    </div>
+    <div class="card c-srv"><div class="card-lbl">Faturamento</div><div class="card-val" id="cv-srv">R$&nbsp;0,00</div><div class="card-sub" id="cs-srv">0 atendimentos</div></div>
+    <div class="card c-sai"><div class="card-lbl">Saídas</div><div class="card-val" id="cv-sai">R$&nbsp;0,00</div><div class="card-sub" id="cs-sai">0 lançamentos</div></div>
+    <div class="card c-brt"><div class="card-lbl">Bruto</div><div class="card-val" id="cv-brt">R$&nbsp;0,00</div><div class="card-sub">Total entradas</div></div>
+    <div class="card c-liq"><div class="card-lbl">Líquido</div><div class="card-val" id="cv-liq" style="color: var(--azul);">R$&nbsp;0,00</div><div class="card-sub" id="cs-liq">Resultado positivo ✓</div></div>
   </div>
 
-  <!-- FORMULÁRIO -->
   <div class="painel" id="painelForm">
     <div style="padding:14px 18px;border-bottom:1px solid var(--borda);font-family:var(--fonte-titulo);font-size:1.05rem;letter-spacing:2px;color:var(--texto2)" id="formTitulo">NOVO LANÇAMENTO</div>
     <div class="form-body">
@@ -461,56 +184,34 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
         <button class="tipo-btn t-entrada on" id="btnEnt" onclick="setTipo(&#39;entrada&#39;)">🖋️ Entrada</button>
         <button class="tipo-btn t-saida" id="btnSai" onclick="setTipo(&#39;saida&#39;)">💸 Saída</button>
       </div>
-      <div class="campo">
-        <label>Data</label>
-        <input type="date" id="fData">
-      </div>
+      <div class="campo"><label>Data</label><input type="date" id="fData"></div>
       <div class="campo" id="campoServico">
         <label>Tipo de Serviço</label>
         <select id="fServico">
           <option value="">— Selecione —</option>
-          <option>Tatuagem Pequena</option>
-          <option>Tatuagem Média</option>
-          <option>Tatuagem Grande</option>
-          <option>Tatuagem Full Sleeve</option>
-          <option>Cover-up</option>
-          <option>Retoque</option>
-          <option>Piercing</option>
-          <option>Consultoria / Projeto</option>
-          <option>Outro</option>
+          <option>Tatuagem Pequena</option><option>Tatuagem Média</option>
+          <option>Tatuagem Grande</option><option>Tatuagem Full Sleeve</option>
+          <option>Cover-up</option><option>Retoque</option><option>Piercing</option>
+          <option>Consultoria / Projeto</option><option>Outro</option>
         </select>
       </div>
       <div class="campo" id="campoDespesa" style="display:none">
         <label>Categoria da Despesa</label>
         <select id="fDespesa">
           <option value="">— Selecione —</option>
-          <option>Materiais / Insumos</option>
-          <option>Equipamentos</option>
-          <option>Aluguel do Espaço</option>
-          <option>Energia / Água / Internet</option>
-          <option>Produtos de Higiene</option>
-          <option>Impostos / Taxas</option>
-          <option>Marketing</option>
-          <option>Outros</option>
+          <option>Materiais / Insumos</option><option>Equipamentos</option>
+          <option>Aluguel do Espaço</option><option>Energia / Água / Internet</option>
+          <option>Produtos de Higiene</option><option>Impostos / Taxas</option>
+          <option>Marketing</option><option>Outros</option>
         </select>
       </div>
-      <div class="campo">
-        <label>Descrição</label>
-        <input type="text" id="fDesc" placeholder="Ex: Rosa no braço, cliente João...">
-      </div>
-      <div class="campo">
-        <label>Valor (R$)</label>
-        <input type="number" id="fValor" placeholder="0,00" min="0" step="0.01" inputmode="decimal">
-      </div>
+      <div class="campo"><label>Descrição</label><input type="text" id="fDesc" placeholder="Ex: Rosa no braço, cliente João..."></div>
+      <div class="campo"><label>Valor (R$)</label><input type="number" id="fValor" placeholder="0,00" min="0" step="0.01" inputmode="decimal"></div>
       <div class="campo">
         <label>Forma de Pagamento</label>
         <select id="fForma">
-          <option>PIX</option>
-          <option>Dinheiro</option>
-          <option>Cartão Débito</option>
-          <option>Cartão Crédito</option>
-          <option>Transferência</option>
-          <option>Outro</option>
+          <option>PIX</option><option>Dinheiro</option><option>Cartão Débito</option>
+          <option>Cartão Crédito</option><option>Transferência</option><option>Outro</option>
         </select>
       </div>
       <div class="btns-form">
@@ -520,32 +221,21 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
     </div>
   </div>
 
-  <!-- TABS -->
   <div class="painel">
     <div class="tabs">
       <div class="tab on" onclick="setTab(&#39;lancamentos&#39;,this)">Lançamentos</div>
       <div class="tab" onclick="setTab(&#39;resumo&#39;,this)">Resumo</div>
       <div class="tab" onclick="setTab(&#39;servicos&#39;,this)">Serviços</div>
     </div>
-
     <div id="tab-lancamentos">
       <div class="tbl-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Data</th><th>Serviço</th><th>Descrição</th>
-              <th>Pgto</th><th>Tipo</th><th>Valor</th><th></th>
-            </tr>
-          </thead>
+          <thead><tr><th>Data</th><th>Serviço</th><th>Descrição</th><th>Pgto</th><th>Tipo</th><th>Valor</th><th></th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
-        <div id="vazioLanc" class="vazio" style="display:none">
-          <div class="vazio-ico">🖋️</div>
-          <p>Nenhum lançamento neste período.</p>
-        </div>
+        <div id="vazioLanc" class="vazio" style=""><div class="vazio-ico">🖋️</div><p>Nenhum lançamento neste período.</p></div>
       </div>
     </div>
-
     <div id="tab-resumo" style="display:none">
       <div class="resumo-wrap">
         <table class="resumo-tbl">
@@ -554,15 +244,10 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
         </table>
       </div>
     </div>
-
-    <div id="tab-servicos" style="display:none">
-      <div class="srv-grid" id="srvGrid"></div>
-    </div>
+    <div id="tab-servicos" style="display:none"><div class="srv-grid" id="srvGrid"></div></div>
   </div>
-
 </div>
 
-<!-- MODAL RESET -->
 <div class="overlay" id="modalReset">
   <div class="modal">
     <div class="modal-titulo">⚠ RESETAR TUDO</div>
@@ -574,7 +259,6 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
   </div>
 </div>
 
-<!-- MODAL EXCLUIR -->
 <div class="overlay" id="modalExcluir">
   <div class="modal">
     <div class="modal-titulo">EXCLUIR</div>
@@ -586,14 +270,14 @@ tbody td.td-desc { color: var(--texto); font-family: var(--fonte-body); font-wei
   </div>
 </div>
 
-<!-- TOAST -->
-<div class="toast" id="toast">
-  <span id="toastIco"></span>
-  <span id="toastMsg"></span>
-</div>
+<div class="toast" id="toast"><span id="toastIco"></span><span id="toastMsg"></span></div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbyAOWS84PsvrDDkrJvAFz04D3CH47hGliTIatU7OLsFtpbyGvKv_TJP7h8NPpYFbEoa_A/exec';
+const SUPA_URL = 'https://uknjnqswziaxrkuiklud.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVrbmpucXN3emlheHJrdWlrbHVkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMDQzODEsImV4cCI6MjA5MjU4MDM4MX0.8vpFYVRcdQvpr59kDul4GYcgt0YkhVUtHPlIaFSkTmI';
+
+const { createClient } = supabase;
+const db = createClient(SUPA_URL, SUPA_KEY);
 
 let dados = [];
 let periodo = 'mes';
@@ -608,57 +292,80 @@ function setSyncStatus(status, txt) {
   document.getElementById('syncTxt').textContent = txt;
 }
 
-function carregarDados() {
+async function carregarDados() {
   setSyncStatus('sync', 'Carregando...');
-  const cbName = 'cb_' + Date.now();
-  const script = document.createElement('script');
-  const timeout = setTimeout(() => {
+  try {
+    const { data, error } = await db.from('lancamentos').select('*').order('data', { ascending: false });
+    if (error) throw error;
+    dados = (data || []).map(l => ({ ...l, valor: parseFloat(l.valor) || 0 }));
+    setSyncStatus('ok', 'Sincronizado ✓');
+  } catch(e) {
     setSyncStatus('err', 'Offline');
     toast('Sem conexão — verifique a internet', 'err');
-    document.getElementById('loading').style.display = 'none';
-    atualizar();
-    delete window[cbName];
-  }, 10000);
-
-  window[cbName] = function(json) {
-    clearTimeout(timeout);
-    if (json.ok) {
-      dados = (json.lancamentos || []).map(l => ({ ...l, valor: parseFloat(l.valor) || 0 }));
-      setSyncStatus('ok', 'Sincronizado ✓');
-    } else {
-      setSyncStatus('err', 'Erro');
-    }
-    document.getElementById('loading').style.display = 'none';
-    atualizar();
-    delete window[cbName];
-    document.body.removeChild(script);
-  };
-
-  script.src = API_URL + '?action=carregar&callback=' + cbName;
-  script.onerror = function() {
-    clearTimeout(timeout);
-    setSyncStatus('err', 'Offline');
-    toast('Sem conexão — verifique a internet', 'err');
-    document.getElementById('loading').style.display = 'none';
-    atualizar();
-    delete window[cbName];
-  };
-  document.body.appendChild(script);
+  }
+  document.getElementById('loading').style.display = 'none';
+  atualizar();
 }
 
-async function salvarNuvem() {
+async function inserirLancamento(l) {
   setSyncStatus('sync', 'Salvando...');
   try {
-    await fetch(API_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ action: 'salvar', lancamentos: dados })
-    });
+    const { error } = await db.from('lancamentos').insert([{
+      id: l.id, tipo: l.tipo, data: l.data,
+      servico: l.servico, descricao: l.descricao, valor: l.valor, forma: l.forma
+    }]);
+    if (error) throw error;
     setSyncStatus('ok', 'Salvo ✓');
+    return true;
   } catch(e) {
     setSyncStatus('err', 'Erro ao salvar');
-    toast('Erro ao salvar na nuvem!', 'err');
+    toast('Erro ao salvar: ' + e.message, 'err');
+    return false;
+  }
+}
+
+async function atualizarLancamento(l) {
+  setSyncStatus('sync', 'Salvando...');
+  try {
+    const { error } = await db.from('lancamentos').update({
+      tipo: l.tipo, data: l.data, servico: l.servico,
+      descricao: l.descricao, valor: l.valor, forma: l.forma
+    }).eq('id', l.id);
+    if (error) throw error;
+    setSyncStatus('ok', 'Salvo ✓');
+    return true;
+  } catch(e) {
+    setSyncStatus('err', 'Erro ao salvar');
+    toast('Erro ao salvar: ' + e.message, 'err');
+    return false;
+  }
+}
+
+async function deletarLancamento(id) {
+  setSyncStatus('sync', 'Deletando...');
+  try {
+    const { error } = await db.from('lancamentos').delete().eq('id', id);
+    if (error) throw error;
+    setSyncStatus('ok', 'Pronto ✓');
+    return true;
+  } catch(e) {
+    setSyncStatus('err', 'Erro');
+    toast('Erro ao excluir: ' + e.message, 'err');
+    return false;
+  }
+}
+
+async function deletarTodos() {
+  setSyncStatus('sync', 'Limpando...');
+  try {
+    const { error } = await db.from('lancamentos').delete().neq('id', '');
+    if (error) throw error;
+    setSyncStatus('ok', 'Pronto ✓');
+    return true;
+  } catch(e) {
+    setSyncStatus('err', 'Erro');
+    toast('Erro ao resetar: ' + e.message, 'err');
+    return false;
   }
 }
 
@@ -671,16 +378,11 @@ function uid() { return Date.now()+Math.random().toString(36).slice(2,6); }
 
 function bounds(p) {
   const h = new Date(); h.setHours(0,0,0,0);
-  if (p==='hoje')   return { ini: new Date(h), fim: new Date(h) };
+  if (p==='hoje') return { ini: new Date(h), fim: new Date(h) };
   if (p==='semana') { const i=new Date(h); i.setDate(h.getDate()-h.getDay()); const f=new Date(i); f.setDate(i.getDate()+6); return {ini:i,fim:f}; }
-  if (p==='mes')    return { ini: new Date(h.getFullYear(),h.getMonth(),1), fim: new Date(h.getFullYear(),h.getMonth()+1,0) };
-  if (p==='ano')    return { ini: new Date(h.getFullYear(),0,1), fim: new Date(h.getFullYear(),11,31) };
-  if (p==='custom') {
-    const di = document.getElementById('dIni').value;
-    const df = document.getElementById('dFim').value;
-    if (!di || !df) return null;
-    return { ini: parseData(di), fim: parseData(df) };
-  }
+  if (p==='mes') return { ini: new Date(h.getFullYear(),h.getMonth(),1), fim: new Date(h.getFullYear(),h.getMonth()+1,0) };
+  if (p==='ano') return { ini: new Date(h.getFullYear(),0,1), fim: new Date(h.getFullYear(),11,31) };
+  if (p==='custom') { const di=document.getElementById('dIni').value; const df=document.getElementById('dFim').value; if(!di||!df) return null; return { ini: parseData(di), fim: parseData(df) }; }
   return null;
 }
 
@@ -702,13 +404,12 @@ function setTipo(t) {
   document.getElementById('btnEnt').classList.toggle('on', t==='entrada');
   document.getElementById('btnSai').classList.toggle('on', t==='saida');
   document.getElementById('campoServico').style.display = t==='entrada' ? '' : 'none';
-  document.getElementById('campoDespesa').style.display = t==='saida'   ? '' : 'none';
+  document.getElementById('campoDespesa').style.display = t==='saida' ? '' : 'none';
 }
 
 function setTab(tab, el) {
   tabAtiva = tab;
-  ['lancamentos','resumo','servicos'].forEach(t=>
-    document.getElementById('tab-'+t).style.display = t===tab ? '' : 'none');
+  ['lancamentos','resumo','servicos'].forEach(t=>document.getElementById('tab-'+t).style.display = t===tab ? '' : 'none');
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
   if (el) el.classList.add('on');
   atualizar();
@@ -717,7 +418,7 @@ function setTab(tab, el) {
 async function salvar() {
   const data  = document.getElementById('fData').value;
   const srv   = tipoAtivo==='entrada' ? document.getElementById('fServico').value : document.getElementById('fDespesa').value;
-  const desc  = document.getElementById('fDesc').value.trim();
+  const descricao = document.getElementById('fDesc').value.trim();
   const valor = parseFloat(document.getElementById('fValor').value);
   const forma = document.getElementById('fForma').value;
 
@@ -730,17 +431,24 @@ async function salvar() {
   btn.disabled = true;
 
   if (modoEdicao) {
-    const idx = dados.findIndex(l=>l.id===idEditando);
-    if (idx>-1) dados[idx] = {...dados[idx], tipo:tipoAtivo, data, servico:srv, desc, valor, forma};
-    cancelarEdicao();
-    toast('✓ Lançamento atualizado!','ok');
+    const l = { id: idEditando, tipo: tipoAtivo, data, servico: srv, descricao, valor, forma };
+    const ok = await atualizarLancamento(l);
+    if (ok) {
+      const idx = dados.findIndex(x=>x.id===idEditando);
+      if (idx>-1) dados[idx] = l;
+      toast('✓ Lançamento atualizado!','ok');
+      cancelarEdicao();
+    }
   } else {
-    dados.unshift({ id:uid(), tipo:tipoAtivo, data, servico:srv, desc, valor, forma });
-    toast(tipoAtivo==='entrada'?'🖋️ Serviço registrado!':'💸 Despesa registrada!','ok');
-    limparForm();
+    const l = { id: uid(), tipo: tipoAtivo, data, servico: srv, descricao, valor, forma };
+    const ok = await inserirLancamento(l);
+    if (ok) {
+      dados.unshift(l);
+      toast(tipoAtivo==='entrada'?'🖋️ Serviço registrado!':'💸 Despesa registrada!','ok');
+      limparForm();
+    }
   }
 
-  await salvarNuvem();
   atualizar();
   btn.textContent = modoEdicao ? 'SALVAR EDIÇÃO →' : 'LANÇAR →';
   btn.disabled = false;
@@ -759,7 +467,7 @@ function iniciarEdicao(id) {
   modoEdicao=true; idEditando=id;
   setTipo(l.tipo);
   document.getElementById('fData').value=l.data;
-  document.getElementById('fDesc').value=l.desc||'';
+  document.getElementById('fDesc').value=l.descricao||'';
   document.getElementById('fValor').value=l.valor;
   document.getElementById('fForma').value=l.forma;
   if(l.tipo==='entrada') document.getElementById('fServico').value=l.servico;
@@ -783,26 +491,22 @@ function cancelarEdicao() {
 function iniciarExclusao(id) {
   const l=dados.find(x=>x.id===id); if(!l) return;
   idExcluindo=id;
-  document.getElementById('modalExcluirTxt').innerHTML=
-    `Excluir <strong>${esc(l.servico)}</strong> de <strong>${fmtBRL(l.valor)}</strong> em ${fmtData(l.data)}?`;
+  document.getElementById('modalExcluirTxt').innerHTML=`Excluir <strong>${esc(l.servico)}</strong> de <strong>${fmtBRL(l.valor)}</strong> em ${fmtData(l.data)}?`;
   document.getElementById('modalExcluir').classList.add('show');
 }
 
 async function confirmarExcluir() {
-  dados=dados.filter(l=>l.id!==idExcluindo);
-  idExcluindo=null; fecharModal();
-  await salvarNuvem();
-  atualizar();
-  toast('Lançamento excluído.','warn');
+  const ok = await deletarLancamento(idExcluindo);
+  if (ok) { dados=dados.filter(l=>l.id!==idExcluindo); toast('Lançamento excluído.','warn'); }
+  idExcluindo=null; fecharModal(); atualizar();
 }
 
 function abrirModalReset() { document.getElementById('modalReset').classList.add('show'); }
 
 async function confirmarReset() {
-  dados=[]; fecharModal(); cancelarEdicao();
-  await salvarNuvem();
-  atualizar();
-  toast('⟳ Todos os dados foram apagados.','warn');
+  const ok = await deletarTodos();
+  if (ok) { dados=[]; cancelarEdicao(); toast('⟳ Todos os dados foram apagados.','warn'); }
+  fecharModal(); atualizar();
 }
 
 function fecharModal() { document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show')); }
@@ -839,42 +543,16 @@ function renderTabela(lista) {
   vazio.style.display='none';
   [...lista].sort((a,b)=>parseData(b.data)-parseData(a.data)).forEach(l=>{
     const tr=document.createElement('tr');
-    tr.innerHTML=`
-      <td style="white-space:nowrap">${fmtData(l.data)}</td>
-      <td>${esc(l.servico||'—')}</td>
-      <td class="td-desc">${esc(l.desc||'—')}</td>
-      <td style="color:var(--texto3)">${esc(l.forma)}</td>
-      <td><span class="tag ${l.tipo}">${l.tipo==='entrada'?'🖋️ Entrada':'💸 Saída'}</span></td>
-      <td class="${l.tipo==='entrada'?'val-entrada':'val-saida'}">${fmtBRL(l.valor)}</td>
-      <td><div class="acoes">
-        <button class="btn-acao editar"  onclick="iniciarEdicao('${l.id}')">✏️</button>
-        <button class="btn-acao excluir" onclick="iniciarExclusao('${l.id}')">🗑️</button>
-      </div></td>`;
+    tr.innerHTML=`<td style="white-space:nowrap">${fmtData(l.data)}</td><td>${esc(l.servico||'—')}</td><td class="td-desc">${esc(l.descricao||'—')}</td><td style="color:var(--texto3)">${esc(l.forma)}</td><td><span class="tag ${l.tipo}">${l.tipo==='entrada'?'🖋️ Entrada':'💸 Saída'}</span></td><td class="${l.tipo==='entrada'?'val-entrada':'val-saida'}">${fmtBRL(l.valor)}</td><td><div class="acoes"><button class="btn-acao" onclick="iniciarEdicao('${l.id}')">✏️</button><button class="btn-acao" onclick="iniciarExclusao('${l.id}')">🗑️</button></div></td>`;
     tbody.appendChild(tr);
   });
 }
 
 function renderResumo() {
-  const ps=[
-    {label:'Hoje',p:'hoje'},{label:'Semana',p:'semana'},
-    {label:'Este Mês',p:'mes'},{label:'Este Ano',p:'ano'},{label:'Total',p:'tudo'}
-  ];
-  const rows=ps.map(({label,p})=>{
-    const l=filtrar(dados,p);
-    const e=l.filter(x=>x.tipo==='entrada').reduce((a,x)=>a+x.valor,0);
-    const s=l.filter(x=>x.tipo==='saida').reduce((a,x)=>a+x.valor,0);
-    return {label,e,s,liq:e-s,qtd:l.filter(x=>x.tipo==='entrada').length};
-  });
-  const mE=Math.max(...rows.map(r=>r.e),1);
-  const mS=Math.max(...rows.map(r=>r.s),1);
-  document.getElementById('resumoBody').innerHTML=rows.map(r=>`
-    <tr>
-      <td class="r-p">${r.label}</td>
-      <td><div style="color:var(--tinta2)">${fmtBRL(r.e)}</div><div class="sparkbar"><div class="sparkfill e" style="width:${Math.round(r.e/mE*100)}%"></div></div></td>
-      <td><div style="color:var(--ouro2)">${fmtBRL(r.s)}</div><div class="sparkbar"><div class="sparkfill s" style="width:${Math.round(r.s/mS*100)}%"></div></div></td>
-      <td style="color:${r.liq>=0?'var(--azul)':'var(--tinta2)'};font-weight:600">${fmtBRL(r.liq)}</td>
-      <td style="color:var(--texto3)">${r.qtd}</td>
-    </tr>`).join('');
+  const ps=[{label:'Hoje',p:'hoje'},{label:'Semana',p:'semana'},{label:'Este Mês',p:'mes'},{label:'Este Ano',p:'ano'},{label:'Total',p:'tudo'}];
+  const rows=ps.map(({label,p})=>{ const l=filtrar(dados,p); const e=l.filter(x=>x.tipo==='entrada').reduce((a,x)=>a+x.valor,0); const s=l.filter(x=>x.tipo==='saida').reduce((a,x)=>a+x.valor,0); return {label,e,s,liq:e-s,qtd:l.filter(x=>x.tipo==='entrada').length}; });
+  const mE=Math.max(...rows.map(r=>r.e),1); const mS=Math.max(...rows.map(r=>r.s),1);
+  document.getElementById('resumoBody').innerHTML=rows.map(r=>`<tr><td class="r-p">${r.label}</td><td><div style="color:var(--tinta2)">${fmtBRL(r.e)}</div><div class="sparkbar"><div class="sparkfill e" style="width:${Math.round(r.e/mE*100)}%"></div></div></td><td><div style="color:var(--ouro2)">${fmtBRL(r.s)}</div><div class="sparkbar"><div class="sparkfill s" style="width:${Math.round(r.s/mS*100)}%"></div></div></td><td style="color:${r.liq>=0?'var(--azul)':'var(--tinta2)'};font-weight:600">${fmtBRL(r.liq)}</td><td style="color:var(--texto3)">${r.qtd}</td></tr>`).join('');
 }
 
 function renderServicos(lista) {
@@ -884,13 +562,7 @@ function renderServicos(lista) {
   const mapa={};
   ents.forEach(l=>{if(!mapa[l.servico])mapa[l.servico]={total:0,qtd:0};mapa[l.servico].total+=l.valor;mapa[l.servico].qtd++;});
   const total=Object.values(mapa).reduce((a,v)=>a+v.total,0)||1;
-  grid.innerHTML=Object.entries(mapa).sort((a,b)=>b[1].total-a[1].total).map(([n,v])=>`
-    <div class="srv-card">
-      <div class="srv-nome">${esc(n)}</div>
-      <div class="srv-val">${fmtBRL(v.total)}</div>
-      <div class="srv-qtd">${v.qtd} ${v.qtd===1?'sessão':'sessões'} · ${Math.round(v.total/total*100)}%</div>
-      <div class="srv-bar"><div class="srv-bar-fill" style="width:${Math.round(v.total/total*100)}%"></div></div>
-    </div>`).join('');
+  grid.innerHTML=Object.entries(mapa).sort((a,b)=>b[1].total-a[1].total).map(([n,v])=>`<div class="srv-card"><div class="srv-nome">${esc(n)}</div><div class="srv-val">${fmtBRL(v.total)}</div><div class="srv-qtd">${v.qtd} ${v.qtd===1?'sessão':'sessões'} · ${Math.round(v.total/total*100)}%</div><div class="srv-bar"><div class="srv-bar-fill" style="width:${Math.round(v.total/total*100)}%"></div></div></div>`).join('');
 }
 
 let toastTimer;
@@ -903,14 +575,12 @@ function toast(msg,tipo='ok') {
   toastTimer=setTimeout(()=>el.classList.remove('show'),3000);
 }
 
-document.querySelectorAll('.overlay').forEach(o=>
-  o.addEventListener('click',e=>{if(e.target===o)fecharModal();}));
-
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)fecharModal();}));
 document.getElementById('fData').value = toISO(new Date());
-document.getElementById('dIni').value  = toISO(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-document.getElementById('dFim').value  = toISO(new Date());
+document.getElementById('dIni').value = toISO(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+document.getElementById('dFim').value = toISO(new Date());
 carregarDados();
-</script><script src="./index_files/exec"></script>
+</script>
 
 
 </body></html>
